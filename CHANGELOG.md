@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.1] - 2026-12-09
+
+### Changed
+- Picks up game-common 1.25.0: board zoom with clue bands on every side,
+  board refreshes through the screen.
+- Thick grid lines from the shared Display setting (title-bar menu →
+  Display) now reach the grid, the domino outlines, the barriers and the
+  pair table. Thin grid lines draw exactly as before.
+
 ## [1.3.0] - 2026-12-09
 
 ### Added

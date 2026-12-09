@@ -144,15 +144,18 @@ function DominosaBoardWidget:paintTo(bb, x, y)
     self.paint_rect = Geom:new{ x = x, y = y, w = self.w, h = self.h }
     local board = self.board
     local rows, cols, cell = board.rows, board.cols, self.cell
-    local thick = math.max(2, floor(cell * 0.05))
+    -- Display setting: thick grid lines (game_display.lua, loaded by the screen).
+    local lw    = require("game_display").lineWidth
+    local thin  = lw(1)
+    local thick = lw(math.max(2, floor(cell * 0.05)))
     local inset = math.max(2, floor(cell * 0.08))
     local usage = board:pairUsage()
 
     bb:paintRect(x, y, self.w, self.h, C_BG)
 
     -- Grid lines: light, so the dominoes are what the eye picks out.
-    for i = 1, cols - 1 do drawLine(bb, x + i * cell, y, 1, self.h, C_GRID) end
-    for i = 1, rows - 1 do drawLine(bb, x, y + i * cell, self.w, 1, C_GRID) end
+    for i = 1, cols - 1 do drawLine(bb, x + i * cell, y, thin, self.h, C_GRID) end
+    for i = 1, rows - 1 do drawLine(bb, x, y + i * cell, self.w, thin, C_GRID) end
 
     -- Selected cell (the first tap of a two-tap placement, or a hint).
     if board.selected then
@@ -175,9 +178,9 @@ function DominosaBoardWidget:paintTo(bb, x, y)
                 dup and C_DUPLICATE or C_DOMINO)
             -- The dividing line between the two halves.
             if r1 == r2 then
-                drawLine(bb, x + c2 * cell - cell, dy + thick, 1, dh - 2 * thick, C_LINE)
+                drawLine(bb, x + c2 * cell - cell, dy + thick, thin, dh - 2 * thick, C_LINE)
             else
-                drawLine(bb, dx + thick, y + r2 * cell - cell, dw - 2 * thick, 1, C_LINE)
+                drawLine(bb, dx + thick, y + r2 * cell - cell, dw - 2 * thick, thin, C_LINE)
             end
         end
     end
@@ -188,7 +191,7 @@ function DominosaBoardWidget:paintTo(bb, x, y)
         local a, b = floor(key / 1000), key % 1000
         local r1, c1 = board:cellRC(a)
         local r2, c2 = board:cellRC(b)
-        local bw = math.max(3, floor(cell * 0.09))
+        local bw = lw(math.max(3, floor(cell * 0.09)))
         if r1 == r2 then
             local ex = x + c2 * cell - cell
             drawLine(bb, ex - floor(bw / 2), y + (r1 - 1) * cell + floor((cell - bar_len) / 2),
@@ -242,6 +245,7 @@ function PairTable:paintTo(bb, x, y)
     local m = board.m
     local usage = board:pairUsage()
     local gap = math.max(1, floor(pc * 0.06))
+    local t1  = require("game_display").lineWidth(1)  -- Display setting
     local Solver = board.Solver
     for a = 0, m do
         for b = a, m do
@@ -251,7 +255,7 @@ function PairTable:paintTo(bb, x, y)
             local label = a .. "-" .. b
             if used == 0 then
                 bb:paintRect(cx, cy, w, w, C_LINE)
-                bb:paintRect(cx + 1, cy + 1, w - 2, w - 2, C_BG)
+                bb:paintRect(cx + t1, cy + t1, w - 2 * t1, w - 2 * t1, C_BG)
                 paintCentered(bb, self.face, label, cx, cy, w, w, C_TEXT)
             elseif used == 1 then
                 bb:paintRect(cx, cy, w, w, C_USED)
