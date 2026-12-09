@@ -236,6 +236,15 @@ function DominosaScreen:onUndo()
     end
 end
 
+-- Records (game-common's puzzle_stats.lua): nil until the player solves the
+-- puzzle. The time comes from the board's timer; a hint keeps it out of
+-- the records.
+function DominosaScreen:solveRecord()
+    local b = self.board
+    if not b:checkWin() then return nil end
+    return { size = (b.m + 1) .. "\xC3\x97" .. (b.m + 2), level = b.difficulty }
+end
+
 function DominosaScreen:isRoundOver()
     return self.board:checkWin()
 end
